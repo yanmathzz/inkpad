@@ -1,0 +1,64 @@
+# Compila o Inkpad para Windows e anexa os instaladores (.msi e .exe) a uma Release.
+#
+# Como usar:
+#   - Automático: crie e envie uma tag de versão  ->  git tag v0.1.0 && git push origin v0.1.0
+#   - Manual:     aba Actions > Release > Run workflow
+#
+# A Release é criada como RASCUNHO. Revise em github.com/yanmathzz/inkpad/releases
+# e clique em "Publish release" para deixá-la pública.
+# A versão vem do campo "version" em src-tauri/tauri.conf.json.
+
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Instalar Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache do Rust
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Compilar e criar Release
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: v__VERSION__
+          releaseName: "Inkpad v__VERSION__"
+          releaseBody: |
+            ## Instalação
+
+            Baixe um dos instaladores abaixo e execute:
+
+            - **`Inkpad_x.y.z_x64_en-US.msi`** — instalador padrão do Windows
+            - **`Inkpad_x.y.z_x64-setup.exe`** — instalador alternativo
+
+            Requer Windows 10 ou 11 (o WebView2 já vem instalado).
+
+            > O Windows SmartScreen pode avisar que o app é de um "editor desconhecido", porque o instalador não é assinado digitalmente. Clique em **Mais informações → Executar assim mesmo**.
+          releaseDraft: true
+          prerelease: false
