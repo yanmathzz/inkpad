@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Bloco de Notas Avançado",
+  "productName": "Inkpad",
   "version": "0.1.0",
   "identifier": "com.yanmathzz.bloconotas",
   "build": {
@@ -10,7 +10,7 @@
     "withGlobalTauri": true,
     "windows": [
       {
-        "title": "Bloco de Notas Avançado",
+        "title": "Inkpad",
         "width": 1280,
         "height": 800,
         "minWidth": 800,
